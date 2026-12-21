@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-14]
+        os: [ubuntu-24.04, macos-latest]
 
     runs-on: ${{ matrix.os }}
 
@@ -23,13 +23,13 @@ jobs:
 
       # This action installs mulle-clang
       - name: Install mulle-clang
-        uses: mulle-cc/github-ci@v13
+        uses: mulle-cc/github-ci@v15
 
       - name: Install MulleWebFoundation system libraries (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libcurl4-openssl-dev libexpat1-dev zlib1g-dev
+          sudo apt-get install -y libexpat1-dev zlib1g-dev
 
       - name: Show tool versions
         run: |

@@ -15,7 +15,7 @@ The necessary ingredients are:
 | [Git](https://git-scm.com/) | any recent version |
 | [CMake](https://cmake.org/) | 3.30 or newer |
 | [mulle-clang](https://github.com/mulle-cc/mulle-clang-project) | a current release |
-| curl, expat and zlib development files | system packages |
+| expat and zlib development files | system packages |
 
 The clone directory names the project and the executable. You
 choose the [Class Library](#class-library) with the `-b` branch.
@@ -91,10 +91,9 @@ and `MulleFoundation-startup`. The rest arrives through the link because the
 libraries re-export their dependencies. `WHOLE_ARCHIVE` keeps the Objective-C
 classes and the startup/all-load code in the program.
 
-`MulleWebFoundation` is a static amalgamation, so its curl/expat/zlib
-file-path dependencies do not propagate through the link interface. The
-executable links `curl`, `EXPAT::EXPAT` and `ZLIB::ZLIB` explicitly. curl is
-named without `find_package()` so the linker can choose the shared library.
+`MulleWebFoundation` is a static amalgamation, so its expat/zlib file-path
+dependencies do not propagate through the link interface. The executable links
+`EXPAT::EXPAT` and `ZLIB::ZLIB` explicitly.
 
 `FETCHCONTENT_BASE_DIR` is set before `include( FetchContent)`, which is what
 puts the clones in `stash/` instead of `kitchen/_deps`. Deleting `kitchen/`
@@ -114,12 +113,12 @@ cmake -S . -B kitchen -DFETCHCONTENT_SOURCE_DIR_MULLE-CORE=/path/to/mulle-core \
 
 * **CMake is too old** — this project needs 3.30. Check `cmake --version`, then
   update cmake or use a newer one from your package manager.
-* **`curl/curl.h`, `expat.h` or `zlib.h` not found** — install the development
-  packages (on Debian/Ubuntu: `libcurl4-openssl-dev libexpat1-dev zlib1g-dev`).
+* **`expat.h` or `zlib.h` not found** — install the development
+  packages (on Debian/Ubuntu: `libexpat1-dev zlib1g-dev`).
 * **Dependencies are stale** — `rm -rf kitchen stash` and configure again.
 * **A fetched checkout is in the way** — delete just that directory from
   `stash/`, or point `FETCHCONTENT_SOURCE_DIR_<NAME>` at your own checkout.
-* **Undefined curl, expat or zlib symbols** — the system libraries are missing
+* **Undefined expat or zlib symbols** — the system libraries are missing
   from the executable link; see the `target_link_libraries()` block.
 * **Header not found** — make sure you did not manually add a second include
   root for a dependency; the interleaved `include_directories()` calls in

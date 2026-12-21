@@ -118,11 +118,9 @@ FetchContent_Declare( MulleWebFoundation
 FetchContent_MakeAvailable( MulleWebFoundation)
 include_directories( SYSTEM "${MulleWebFoundation_SOURCE_DIR}/src")
 
-# MulleWebFoundation compiles curl, expat and zlib into its static archive.
-# A static archive does not carry its file-path dependencies into the link
-# interface, so the executable names the system libraries here. curl is named
-# without find_package() so the linker can pick the shared library: the static
-# libcurl.a would drag in its own (large) dependency list.
+# MulleWebFoundation uses the system expat and zlib libraries. Its static
+# archive does not carry their file-path dependencies into the link interface,
+# so the executable names them here.
 find_package( EXPAT REQUIRED)
 find_package( ZLIB REQUIRED)
 
@@ -138,7 +136,6 @@ add_executable( "${EXECUTABLE_NAME}" "${PROJECT_DIR}/src/main.m")
 target_link_libraries( "${EXECUTABLE_NAME}"
    "$<LINK_LIBRARY:WHOLE_ARCHIVE,MulleWebFoundation>"
    "$<LINK_LIBRARY:WHOLE_ARCHIVE,MulleFoundation-startup>"
-   curl
    EXPAT::EXPAT
    ZLIB::ZLIB
 )

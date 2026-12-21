@@ -42,6 +42,16 @@ cmake -S . -B kitchen \
       -DCMAKE_OSX_DEPLOYMENT_TARGET="$(sw_vers -productVersion)"
 ```
 
+On Windows, `mulle-clang-cl` links with the MSVC toolchain (Visual Studio or
+Build Tools with the C++ workload and Windows SDK) and needs Ninja. Run from a
+Visual Studio Developer Command Prompt (or after loading `vcvars64.bat`):
+
+```sh
+cmake -S . -B kitchen -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=mulle-clang-cl
+cmake --build kitchen --parallel
+.\kitchen\hello.exe
+```
+
 It prints:
 
 ```text

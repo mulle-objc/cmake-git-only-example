@@ -153,8 +153,8 @@ elseif( APPLE)
    # Apple's ld exports specific symbols rather than everything.
    target_link_options( "${EXECUTABLE_NAME}" PRIVATE
       "SHELL:LINKER:-exported_symbol,___register_mulle_objc_universe"
-      "SHELL:LINKER:-exported_symbol,_mulle_atinit"
-      "SHELL:LINKER:-exported_symbol,_mulle_atexit"
+      "SHELL:LINKER:-exported_symbol,__mulle_atinit"
+      "SHELL:LINKER:-exported_symbol,__mulle_atexit"
    )
 else() # other UNIX
    target_link_options( "${EXECUTABLE_NAME}" PRIVATE "SHELL:LINKER:--export-dynamic")

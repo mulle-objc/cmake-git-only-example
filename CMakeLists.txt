@@ -74,6 +74,11 @@ FetchContent_Declare( mulle-core
    GIT_TAG        "${DEPENDENCY_TAG}")
 FetchContent_MakeAvailable( mulle-core)
 include_directories( SYSTEM "${mulle-core_SOURCE_DIR}/src")
+if( WIN32)
+   # mulle-dlfcn.h includes <dlfcn.h> on Windows. mulle-core keeps that header
+   # in dlfcn-win32/, which is beside its source include root rather than in it.
+   include_directories( SYSTEM "${mulle-core_SOURCE_DIR}/dlfcn-win32")
+endif()
 
 FetchContent_Declare( mulle-core-all-load
    GIT_REPOSITORY https://github.com/mulle-core/mulle-core-all-load.git
@@ -137,9 +142,15 @@ target_link_libraries( "${EXECUTABLE_NAME}"
 
 
 # Keep the registration/init symbols visible for the runtime's dynamic lookup
-# (stacktrace symbolication, loadinfo). SHELL:LINKER: is CMake's portable way
-# to pass a linker flag regardless of the compiler driver.
-if( WIN32)
+# (stacktrace symbolication, loadinfo). MSVC's link.exe does not understand
+# GNU's --export-all-symbols, so name the symbols explicitly there.
+if( WIN32 AND MSVC)
+   target_link_options( "${EXECUTABLE_NAME}" PRIVATE
+      "/EXPORT:__register_mulle_objc_universe"
+      "/EXPORT:_mulle_atinit"
+      "/EXPORT:_mulle_atexit"
+   )
+elseif( WIN32)
    target_link_options( "${EXECUTABLE_NAME}" PRIVATE "SHELL:LINKER:--export-all-symbols")
 elseif( APPLE)
    # Apple's ld exports specific symbols rather than everything.

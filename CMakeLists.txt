@@ -131,7 +131,8 @@ else()
       GIT_REPOSITORY https://github.com/libexpat/libexpat.git
       GIT_TAG        "R_2_7_4"
       GIT_SHALLOW    TRUE
-      SOURCE_SUBDIR  expat)
+      SOURCE_SUBDIR  expat
+      EXCLUDE_FROM_ALL)
    set( EXPAT_BUILD_TOOLS    OFF CACHE BOOL "" FORCE)
    set( EXPAT_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
    set( EXPAT_BUILD_TESTS    OFF CACHE BOOL "" FORCE)
@@ -159,7 +160,8 @@ else()
    FetchContent_Declare( zlib
       GIT_REPOSITORY https://github.com/madler/zlib.git
       GIT_TAG        "v1.3.1"
-      GIT_SHALLOW    TRUE)
+      GIT_SHALLOW    TRUE
+      EXCLUDE_FROM_ALL)
    set( ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
    FetchContent_MakeAvailable( zlib)
    # MulleWebFoundation's dependency probe looks for a target called z, so it

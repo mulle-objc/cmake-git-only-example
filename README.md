@@ -15,7 +15,7 @@ The necessary ingredients are:
 | [Git](https://git-scm.com/) | any recent version |
 | [CMake](https://cmake.org/) | 3.30 or newer |
 | [mulle-clang](https://github.com/mulle-cc/mulle-clang-project) | a current release |
-| expat and zlib development files | system packages |
+| expat and zlib | system packages, or fetched and built automatically |
 
 The clone directory names the project and the executable. You
 choose the [Class Library](#class-library) with the `-b` branch.
@@ -41,6 +41,16 @@ cmake -S . -B kitchen \
       -DCMAKE_C_COMPILER=mulle-clang \
       -DCMAKE_OSX_SYSROOT="$(xcrun --show-sdk-path)" \
       -DCMAKE_OSX_DEPLOYMENT_TARGET="$(sw_vers -productVersion)"
+```
+
+On Windows, `mulle-clang-cl` links with the MSVC toolchain (Visual Studio or
+Build Tools with the C++ workload and Windows SDK) and needs Ninja. Run from a
+Visual Studio Developer Command Prompt (or after loading `vcvars64.bat`):
+
+```sh
+cmake -S . -B kitchen -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=mulle-clang-cl
+cmake --build kitchen --parallel
+.\kitchen\hello.exe
 ```
 
 It prints:
@@ -85,6 +95,7 @@ kitchen/         build directory (generated)
 * `MulleObjC` — language support
 * `MulleFoundationBase` / `MulleFoundation` / `MulleFoundation-startup` — Foundation and startup glue
 * `MulleWebFoundation` — the web client stack, including its amalgamated `MulleBase64`
+* `expat` and `zlib` — built from pinned sources if the system libraries are not found
 
 The executable links only what `src/main.m` uses directly: `MulleWebFoundation`
 and `MulleFoundation-startup`. The rest arrives through the link because the
@@ -93,7 +104,11 @@ classes and the startup/all-load code in the program.
 
 `MulleWebFoundation` is a static amalgamation, so its expat/zlib file-path
 dependencies do not propagate through the link interface. The executable links
-`EXPAT::EXPAT` and `ZLIB::ZLIB` explicitly.
+expat and zlib explicitly. If CMake cannot find an expat or zlib installation,
+it fetches and builds pinned static copies from source. To use your own build
+instead, pass `-DCMAKE_PREFIX_PATH=<prefix>` (or set `EXPAT_LIBRARY`,
+`EXPAT_INCLUDE_DIR`, `ZLIB_LIBRARY` and `ZLIB_INCLUDE_DIR`; add
+`-DEXPAT_USE_STATIC_LIBS=ON` for a static expat).
 
 `FETCHCONTENT_BASE_DIR` is set before `include( FetchContent)`, which is what
 puts the clones in `stash/` instead of `kitchen/_deps`. Deleting `kitchen/`
@@ -114,7 +129,8 @@ cmake -S . -B kitchen -DFETCHCONTENT_SOURCE_DIR_MULLE-CORE=/path/to/mulle-core \
 * **CMake is too old** — this project needs 3.30. Check `cmake --version`, then
   update cmake or use a newer one from your package manager.
 * **`expat.h` or `zlib.h` not found** — install the development
-  packages (on Debian/Ubuntu: `libexpat1-dev zlib1g-dev`).
+  packages (on Debian/Ubuntu: `libexpat1-dev zlib1g-dev`), or let the
+  FetchContent fallback download them (it needs network access to GitHub).
 * **Dependencies are stale** — `rm -rf kitchen stash` and configure again.
 * **A fetched checkout is in the way** — delete just that directory from
   `stash/`, or point `FETCHCONTENT_SOURCE_DIR_<NAME>` at your own checkout.
